@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FitScore API - Resume to Job Description compatibility analysis
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: analyze
+    description: Resume analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,92 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /analyze:
+    post:
+      operationId: analyzeResume
+      tags: [analyze]
+      summary: Analyze resume against job description
+      description: Computes a FitScore (0-100) for a resume vs job description with detailed feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analyses:
+    get:
+      operationId: listAnalyses
+      tags: [analyze]
+      summary: List past analyses
+      description: Returns recent analysis history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of past analyses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysesList"
+
+  /analyses/{id}:
+    get:
+      operationId: getAnalysis
+      tags: [analyze]
+      summary: Get a specific analysis by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisRecord"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [analyze]
+      summary: Get overall stats across all analyses
+      description: Returns average scores, distribution, and totals
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +122,204 @@ components:
       required:
         - status
 
+    AnalyzeRequest:
+      type: object
+      properties:
+        resumeText:
+          type: string
+          description: Full resume text
+        jobDescription:
+          type: string
+          description: Full job description text
+        jobTitle:
+          type: string
+          description: Optional job title for context
+      required:
+        - resumeText
+        - jobDescription
+
+    ScoreBreakdown:
+      type: object
+      properties:
+        overallScore:
+          type: number
+          description: Overall compatibility score 0-100
+        semanticSimilarity:
+          type: number
+          description: Cosine similarity of TF-IDF vectors, scaled 0-100
+        keywordMatch:
+          type: number
+          description: Percentage of job keywords found in resume, scaled 0-100
+        skillsMatch:
+          type: number
+          description: Technical skills overlap score 0-100
+        experienceAlignment:
+          type: number
+          description: Experience level alignment score 0-100
+        educationAlignment:
+          type: number
+          description: Education level alignment score 0-100
+      required:
+        - overallScore
+        - semanticSimilarity
+        - keywordMatch
+        - skillsMatch
+        - experienceAlignment
+        - educationAlignment
+
+    MatchedKeyword:
+      type: object
+      properties:
+        keyword:
+          type: string
+        found:
+          type: boolean
+        importance:
+          type: string
+          enum: [high, medium, low]
+      required:
+        - keyword
+        - found
+        - importance
+
+    AnalyzeResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        scores:
+          $ref: "#/components/schemas/ScoreBreakdown"
+        matchedKeywords:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchedKeyword"
+        missingKeywords:
+          type: array
+          items:
+            type: string
+        strengths:
+          type: array
+          items:
+            type: string
+          description: Positive feedback points
+        improvements:
+          type: array
+          items:
+            type: string
+          description: Suggested areas of improvement
+        verdict:
+          type: string
+          enum: [Excellent, Good, Fair, Poor]
+        jobTitle:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - scores
+        - matchedKeywords
+        - missingKeywords
+        - strengths
+        - improvements
+        - verdict
+        - createdAt
+
+    AnalysisRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobTitle:
+          type: string
+        overallScore:
+          type: number
+        verdict:
+          type: string
+        resumeSnippet:
+          type: string
+        scores:
+          $ref: "#/components/schemas/ScoreBreakdown"
+        matchedKeywords:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchedKeyword"
+        missingKeywords:
+          type: array
+          items:
+            type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - overallScore
+        - verdict
+        - resumeSnippet
+        - scores
+        - matchedKeywords
+        - missingKeywords
+        - strengths
+        - improvements
+        - createdAt
+
+    AnalysesList:
+      type: object
+      properties:
+        analyses:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalysisRecord"
+        total:
+          type: integer
+      required:
+        - analyses
+        - total
+
+    StatsResult:
+      type: object
+      properties:
+        totalAnalyses:
+          type: integer
+        averageScore:
+          type: number
+        scoreDistribution:
+          type: object
+          properties:
+            excellent:
+              type: integer
+            good:
+              type: integer
+            fair:
+              type: integer
+            poor:
+              type: integer
+          required:
+            - excellent
+            - good
+            - fair
+            - poor
+        averageBreakdown:
+          $ref: "#/components/schemas/ScoreBreakdown"
+      required:
+        - totalAnalyses
+        - averageScore
+        - scoreDistribution
+        - averageBreakdown
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
