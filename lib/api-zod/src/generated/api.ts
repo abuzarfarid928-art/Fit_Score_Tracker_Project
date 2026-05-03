@@ -157,6 +157,44 @@ export const GetAnalysisResponse = zod.object({
 });
 
 /**
+ * Returns training metrics, hyperparameters, feature weights, and evaluation scores for the trained LR model
+ * @summary Get Logistic Regression model information and evaluation metrics
+ */
+export const GetModelInfoResponse = zod.object({
+  algorithm: zod.string(),
+  regularization: zod.string(),
+  optimizer: zod.string(),
+  hyperparameters: zod.object({
+    learningRate: zod.number(),
+    epochs: zod.number(),
+    lambda: zod.number(),
+    testSplit: zod.number(),
+  }),
+  trainingDataset: zod.object({
+    totalSamples: zod.number(),
+    trainSamples: zod.number(),
+    testSamples: zod.number(),
+    features: zod.array(zod.string()),
+  }),
+  evaluation: zod.object({
+    accuracy: zod.number(),
+    precision: zod.number(),
+    recall: zod.number(),
+    f1Score: zod.number(),
+    rocAuc: zod.number(),
+    finalLoss: zod.number(),
+  }),
+  featureWeights: zod.array(
+    zod.object({
+      name: zod.string(),
+      weight: zod.number(),
+      coefficient: zod.number(),
+    }),
+  ),
+  scoring: zod.string(),
+});
+
+/**
  * Returns average scores, distribution, and totals
  * @summary Get overall stats across all analyses
  */

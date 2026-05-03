@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LineChart, History, PlusCircle } from "lucide-react";
+import { LineChart, History, PlusCircle, BrainCircuit } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ShellProps {
@@ -12,6 +12,7 @@ export function Shell({ children }: ShellProps) {
   const navItems = [
     { href: "/", icon: PlusCircle, label: "New Analysis" },
     { href: "/history", icon: History, label: "History" },
+    { href: "/model", icon: BrainCircuit, label: "Model Report" },
   ];
 
   return (

@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import History from "@/pages/history";
 import AnalysisDetail from "@/pages/analysis-detail";
+import ModelMetrics from "@/pages/model-metrics";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/history" component={History} />
       <Route path="/analysis/:id" component={AnalysisDetail} />
+      <Route path="/model" component={ModelMetrics} />
       <Route component={NotFound} />
     </Switch>
   );

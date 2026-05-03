@@ -24,6 +24,7 @@ import type {
   ErrorResponse,
   HealthStatus,
   ListAnalysesParams,
+  ModelInfo,
   StatsResult,
 } from "./api.schemas";
 
@@ -373,6 +374,82 @@ export function useGetAnalysis<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetAnalysisQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns training metrics, hyperparameters, feature weights, and evaluation scores for the trained LR model
+ * @summary Get Logistic Regression model information and evaluation metrics
+ */
+export const getGetModelInfoUrl = () => {
+  return `/api/model-info`;
+};
+
+export const getModelInfo = async (
+  options?: RequestInit,
+): Promise<ModelInfo> => {
+  return customFetch<ModelInfo>(getGetModelInfoUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetModelInfoQueryKey = () => {
+  return [`/api/model-info`] as const;
+};
+
+export const getGetModelInfoQueryOptions = <
+  TData = Awaited<ReturnType<typeof getModelInfo>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getModelInfo>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetModelInfoQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getModelInfo>>> = ({
+    signal,
+  }) => getModelInfo({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getModelInfo>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetModelInfoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getModelInfo>>
+>;
+export type GetModelInfoQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get Logistic Regression model information and evaluation metrics
+ */
+
+export function useGetModelInfo<
+  TData = Awaited<ReturnType<typeof getModelInfo>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getModelInfo>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetModelInfoQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

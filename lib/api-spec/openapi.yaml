@@ -98,6 +98,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /model-info:
+    get:
+      operationId: getModelInfo
+      tags: [analyze]
+      summary: Get Logistic Regression model information and evaluation metrics
+      description: Returns training metrics, hyperparameters, feature weights, and evaluation scores for the trained LR model
+      responses:
+        "200":
+          description: Model information and metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelInfo"
+        "503":
+          description: Model not yet trained
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /stats:
     get:
       operationId: getStats
@@ -312,6 +332,101 @@ components:
         - averageScore
         - scoreDistribution
         - averageBreakdown
+
+    FeatureWeight:
+      type: object
+      properties:
+        name:
+          type: string
+        weight:
+          type: number
+        coefficient:
+          type: number
+      required:
+        - name
+        - weight
+        - coefficient
+
+    ModelInfo:
+      type: object
+      properties:
+        algorithm:
+          type: string
+        regularization:
+          type: string
+        optimizer:
+          type: string
+        hyperparameters:
+          type: object
+          properties:
+            learningRate:
+              type: number
+            epochs:
+              type: integer
+            lambda:
+              type: number
+            testSplit:
+              type: number
+          required:
+            - learningRate
+            - epochs
+            - lambda
+            - testSplit
+        trainingDataset:
+          type: object
+          properties:
+            totalSamples:
+              type: integer
+            trainSamples:
+              type: integer
+            testSamples:
+              type: integer
+            features:
+              type: array
+              items:
+                type: string
+          required:
+            - totalSamples
+            - trainSamples
+            - testSamples
+            - features
+        evaluation:
+          type: object
+          properties:
+            accuracy:
+              type: number
+            precision:
+              type: number
+            recall:
+              type: number
+            f1Score:
+              type: number
+            rocAuc:
+              type: number
+            finalLoss:
+              type: number
+          required:
+            - accuracy
+            - precision
+            - recall
+            - f1Score
+            - rocAuc
+            - finalLoss
+        featureWeights:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureWeight"
+        scoring:
+          type: string
+      required:
+        - algorithm
+        - regularization
+        - optimizer
+        - hyperparameters
+        - trainingDataset
+        - evaluation
+        - featureWeights
+        - scoring
 
     ErrorResponse:
       type: object

@@ -105,6 +105,46 @@ export interface StatsResult {
   averageBreakdown: ScoreBreakdown;
 }
 
+export interface FeatureWeight {
+  name: string;
+  weight: number;
+  coefficient: number;
+}
+
+export type ModelInfoHyperparameters = {
+  learningRate: number;
+  epochs: number;
+  lambda: number;
+  testSplit: number;
+};
+
+export type ModelInfoTrainingDataset = {
+  totalSamples: number;
+  trainSamples: number;
+  testSamples: number;
+  features: string[];
+};
+
+export type ModelInfoEvaluation = {
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1Score: number;
+  rocAuc: number;
+  finalLoss: number;
+};
+
+export interface ModelInfo {
+  algorithm: string;
+  regularization: string;
+  optimizer: string;
+  hyperparameters: ModelInfoHyperparameters;
+  trainingDataset: ModelInfoTrainingDataset;
+  evaluation: ModelInfoEvaluation;
+  featureWeights: FeatureWeight[];
+  scoring: string;
+}
+
 export interface ErrorResponse {
   error: string;
   message: string;
